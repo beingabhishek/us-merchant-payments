@@ -1,0 +1,21 @@
+{
+    "environment": "dev",
+    "catalog": "dev",
+    "schemas": {
+        "reference": "reference",
+        "payments": "payments",
+        "settlement": "settlement",
+        "banking": "banking",
+        "finance": "finance",
+        "control": "control"
+    },
+    "volumes": {
+        "landing": "source_landing",
+        "reject": "source_rejected",
+        "archive": "source_archive",
+        "checkpoint": "checkpoints"
+    },
+    "timezone": "UTC",
+    "business_timezone": "America/New_York",
+    "base_currency": "USD"
+}

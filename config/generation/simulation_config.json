@@ -1,0 +1,35 @@
+{
+    "seed": 42,
+    "locale": "en_US",
+    "currency": "USD",
+
+    "volumes": {
+        "merchants": 10000,
+        "customers": 100000,
+        "terminals": 20000,
+        "payment_requests": 1000000
+    },
+
+    "card_network_distribution": {
+        "VISA": 0.60,
+        "MASTERCARD": 0.40
+    },
+
+    "transaction_channel_distribution": {
+        "POS": 0.55,
+        "ECOMMERCE": 0.35,
+        "MOTO": 0.10
+    },
+
+    "exception_rates": {
+        "authorization_decline": 0.04,
+        "duplicate_record": 0.005,
+        "late_arrival": 0.02,
+        "missing_mandatory_field": 0.002,
+        "invalid_merchant": 0.001,
+        "refund": 0.05,
+        "chargeback": 0.01,
+        "settlement_mismatch": 0.003,
+        "payout_failure": 0.005
+    }
+}
