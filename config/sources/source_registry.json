@@ -1,0 +1,27 @@
+{
+    "config_version": "1.0",
+    "datasets": {
+        "merchant_master": {
+            "source_system": "MERCHANT_MASTER",
+            "config_file": "merchant_master.json",
+            "enabled": true,
+            "dependencies": []
+        },
+        "payment_request": {
+            "source_system": "PAYMENT_GATEWAY",
+            "config_file": "payment_request.json",
+            "enabled": true,
+            "dependencies": [
+                "merchant_master"
+            ]
+        },
+        "payment_authorisation": {
+            "source_system": "AUTHORISATION",
+            "config_file": "payment_authorisation.json",
+            "enabled": true,
+            "dependencies": [
+                "payment_request"
+            ]
+        }
+    }
+}

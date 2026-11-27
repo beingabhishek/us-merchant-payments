@@ -1,0 +1,103 @@
+{
+    "dataset": "payment_request",
+    "config_version": "1.0",
+    "description": "Payment gateway request events",
+
+    "source": {
+        "system": "PAYMENT_GATEWAY",
+        "directory": "payment_gateway",
+        "file_format": "json",
+        "file_pattern": "GATEWAY_PAYMENT_*.json",
+        "delivery_type": "INCREMENTAL",
+        "read_options": {
+            "multiLine": "false",
+            "mode": "FAILFAST"
+        }
+    },
+
+    "target": {
+        "schema_key": "payments",
+        "table": "payment_request",
+        "format": "delta",
+        "write_strategy": "INSERT_ONLY_MERGE"
+    },
+
+    "keys": {
+        "primary_keys": [
+            "payment_request_id"
+        ],
+        "business_keys": [
+            "source_system_code",
+            "source_request_id"
+        ]
+    },
+
+    "incremental": {
+        "enabled": true,
+        "watermark_column": "event_timestamp",
+        "lookback_minutes": 60
+    },
+
+    "schema": [
+        {
+            "name": "source_system_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "source_request_id",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "source_merchant_id",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "transaction_amount",
+            "type": "decimal(18,2)",
+            "nullable": false
+        },
+        {
+            "name": "currency_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "transaction_channel",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "card_token",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "event_timestamp",
+            "type": "timestamp",
+            "nullable": false
+        }
+    ],
+
+    "quality": {
+        "mandatory_columns": [
+            "source_request_id",
+            "source_system_code",
+            "source_merchant_id",
+            "transaction_amount",
+            "currency_code",
+            "event_timestamp"
+        ],
+        "allowed_values": {
+            "transaction_channel": [
+                "POS",
+                "ECOMMERCE",
+                "MOTO"
+            ]
+        },
+        "duplicate_strategy": "DEDUPLICATE",
+        "reject_threshold_pct": 2.0
+    }
+}

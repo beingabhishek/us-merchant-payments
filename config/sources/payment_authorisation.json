@@ -1,0 +1,98 @@
+{
+    "dataset": "payment_authorisation",
+    "config_version": "1.0",
+    "description": "Card authorization attempt events",
+
+    "source": {
+        "system": "AUTHORISATION",
+        "directory": "authorisation",
+        "file_format": "parquet",
+        "file_pattern": "AUTH_TRANSACTION_*.parquet",
+        "delivery_type": "INCREMENTAL",
+        "read_options": {}
+    },
+
+    "target": {
+        "schema_key": "payments",
+        "table": "payment_authorisation",
+        "format": "delta",
+        "write_strategy": "INSERT_ONLY_MERGE"
+    },
+
+    "keys": {
+        "primary_keys": [
+            "authorization_attempt_id"
+        ],
+        "business_keys": [
+            "source_system_code",
+            "source_authorisation_id"
+        ]
+    },
+
+    "incremental": {
+        "enabled": true,
+        "watermark_column": "event_timestamp",
+        "lookback_minutes": 60
+    },
+
+    "schema": [
+        {
+            "name": "source_system_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "source_authorisation_id",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "source_request_id",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "attempt_number",
+            "type": "integer",
+            "nullable": false
+        },
+        {
+            "name": "authorised_amount",
+            "type": "decimal(18,2)",
+            "nullable": false
+        },
+        {
+            "name": "authorisation_status",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "response_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "event_timestamp",
+            "type": "timestamp",
+            "nullable": false
+        }
+    ],
+
+    "quality": {
+        "mandatory_columns": [
+            "source_system_code",
+            "source_authorisation_id",
+            "source_request_id",
+            "authorisation_status"
+        ],
+        "allowed_values": {
+            "authorisation_status": [
+                "APPROVED",
+                "DECLINED",
+                "ERROR"
+            ]
+        },
+        "duplicate_strategy": "DEDUPLICATE",
+        "reject_threshold_pct": 2.0
+    }
+}

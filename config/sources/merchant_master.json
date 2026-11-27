@@ -1,0 +1,98 @@
+{
+    "dataset": "merchant_master",
+    "config_version": "1.0",
+    "description": "Merchant master source interface",
+
+    "source": {
+        "system": "MERCHANT_MASTER",
+        "directory": "merchant_master",
+        "file_format": "csv",
+        "file_pattern": "MERCHANT_MASTER_*.csv",
+        "delivery_type": "FULL_SNAPSHOT",
+        "read_options": {
+            "header": "true",
+            "delimiter": ",",
+            "encoding": "UTF-8",
+            "mode": "FAILFAST"
+        }
+    },
+
+    "target": {
+        "schema_key": "reference",
+        "table": "merchant_master",
+        "format": "delta",
+        "write_strategy": "SCD_TYPE_2"
+    },
+
+    "keys": {
+        "primary_keys": [
+            "merchant_version_id"
+        ],
+        "business_keys": [
+            "source_system_code",
+            "source_merchant_id"
+        ]
+    },
+
+    "incremental": {
+        "enabled": false,
+        "watermark_column": null
+    },
+
+    "schema": [
+        {
+            "name": "source_system_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "source_merchant_id",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "merchant_name",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "mcc_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "merchant_status",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "country_code",
+            "type": "string",
+            "nullable": false
+        },
+        {
+            "name": "updated_at",
+            "type": "timestamp",
+            "nullable": false
+        }
+    ],
+
+    "quality": {
+        "mandatory_columns": [
+            "source_system_code",
+            "source_merchant_id",
+            "merchant_name",
+            "mcc_code",
+            "merchant_status"
+        ],
+        "allowed_values": {
+            "merchant_status": [
+                "ACTIVE",
+                "INACTIVE",
+                "SUSPENDED"
+            ]
+        },
+        "duplicate_strategy": "REJECT",
+        "reject_threshold_pct": 2.0
+    }
+}
