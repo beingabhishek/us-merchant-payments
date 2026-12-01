@@ -35,12 +35,12 @@ def build_schema(schema_config):
     seen_columns = set()
 
     for column in schema_config:
-        column_name = schema_config[column]
+        column_name = column["name"]
 
-        if column_name.lower() in seen:
-            raise ValueError("Duplicate Columne {column_name}")
+        if column_name.lower() in seen_columns:
+            raise ValueError(f"Duplicate Columne {column_name}")
         seen_columns.add(column_name.lower())
 
-        fields.append(StructFiled(name=column_name,dataType= resolve_data_type(column["type"]),nullable=column["nullable"]))
+        fields.append(StructField(name=column_name,dataType= resolve_data_type(column["type"]),nullable=column["nullable"]))
 
     return StructType(fields)
