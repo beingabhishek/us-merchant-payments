@@ -73,9 +73,3 @@ class SQLExecutor:
             statement,
             args=args
         )
-
-executor = SQLExecutor(
-    spark=spark,
-    logger=logger,
-    dry_run=params.dry_run
-)
