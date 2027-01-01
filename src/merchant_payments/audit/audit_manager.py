@@ -9,7 +9,7 @@ class AuditManager:
         if self.dry_run:
             return 
         statement = """
-        INSERT INTO INDENTIFIER(:table_name)
+        INSERT INTO IDENTIFIER(:table_name)
         (
             run_id,
             environment,
@@ -25,13 +25,13 @@ class AuditManager:
             VALUES
             (
             :run_id,
-            :enviroment,
+            :environment,
             :dataset,
             :pipeline_name,
-            :CAST(run_date as DATE),
+            CAST(:run_date AS DATE),
             :run_mode,
-            :CURRENT_TIMESTAMP(),
-            :'running',
+            CURRENT_TIMESTAMP(),
+            'RUNNING',
             CURRENT_TIMESTAMP(),
             CURRENT_TIMESTAMP()    
             )
@@ -42,22 +42,22 @@ class AuditManager:
 
         self.logger.info("Audit run initialised")
 
-        def complete_run(self,run_id , source_count=None,accepted_count=None,rejected_count=None,inserted_count=None,updated_count=None):
+    def complete_run(self,run_id , source_count=None,accepted_count=None,rejected_count=None,inserted_count=None,updated_count=None):
 
             if self.dry_run: 
                 return
             
             statement = """
-            UPDATE INDENTIFER(:table_name)
+            UPDATE IDENTIFIER(:table_name)
             SET 
-            status = 'SUCCESS',
+            status = 'COMPLETED',
             end_timestamp = current_timestamp(),
             duration_seconds = timestampdiff(MICROSECOND,start_timestamp,current_timestamp()) / 1000000.0 ,
             source_count = :source_count,
             accepted_count = :accepted_count,
             rejected_count = :rejected_count,
             inserted_count = :inserted_count,
-            updated_count = :updated_count,
+            updated_counter = :updated_count,
             updated_at = current_timestamp()
             WHERE run_id = :run_id 
             AND status = 'RUNNING'
@@ -70,13 +70,13 @@ class AuditManager:
 
 
 
-            def fail_run(self,run_id , error_code ,error_message):
+    def fail_run(self,run_id , error_code ,error_message):
                 if self.dry_run:
                     return
                 
                 statement = """
-                UPDATE INDENTIFIER(:table_name)
-                SET staus = 'FAILED',
+                UPDATE IDENTIFIER(:table_name)
+                SET status = 'FAILED',
                 end_timestamp = current_timestamp(),
                 duration_seconds = timestampdiff(MICROSECOND,start_timestamp,current_timestamp()) / 1000000.0 ,
                 error_code = :error_code,
@@ -84,10 +84,10 @@ class AuditManager:
                 updated_at = current_timestamp()
 
                 WHERE run_id = :run_id
-                AND status = 'RUNNING
+                AND status = 'RUNNING'
                 """
 
 
-                self.spark.sql(statement,args={"table_name": self.audit_table , "run_id": run_id , "error_code": error_code , "error_message": error_message[200]}).collect()
+                self.spark.sql(statement,args={"table_name": self.audit_table , "run_id": run_id , "error_code": error_code , "error_message": error_message[:200]}).collect()
 
                 self.logger.info("Audit run Failed")

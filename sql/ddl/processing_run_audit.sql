@@ -1,14 +1,14 @@
-CREATE TABLE IF NOT EXISTS INDENTIFER(:audit_table) (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:audit_table) (
     run_id STRING NOT NULL,
     environment STRING NOT NULL,
-    dataset STRING NOT NULL
+    dataset STRING NOT NULL,
     pipeline_name STRING NOT NULL,
     run_date STRING NOT NULL,
     run_mode STRING NOT NUll,
 
     start_timestamp TIMESTAMP,
     end_timestamp TIMESTAMP,
-    duration_seconds DOUBE,
+    duration_seconds DOUBLE,
 
     source_count BIGINT,
     accepted_count BIGINT,
@@ -22,6 +22,5 @@ CREATE TABLE IF NOT EXISTS INDENTIFER(:audit_table) (
 
 
     created_at TIMESTAMP,
-    updated_at TIMESTAMP, 
-
+    updated_at TIMESTAMP
 ) USING DELTA;

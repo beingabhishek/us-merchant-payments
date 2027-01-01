@@ -13,7 +13,7 @@ def get_logger( name="merchant_master",run_id="NA",dataset="NA",env="NA",level="
 
         formatter = logging.Formatter("%(asctime)sZ | %(levelname)s | %(env)s | %(dataset)s | %(run_id)s | %(message)s")
 
-        formatter.converter = time.gmtime()
+        formatter.converter = time.gmtime
 
         handler.setFormatter(formatter)
         logger.addHandler(handler)

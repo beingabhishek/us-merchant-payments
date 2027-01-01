@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS INDENTIFIER(:watermark_table) (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:watermark_table) (
     dataset STRING NOT NULL,
     environment STRING NOT NULL,
     watermark_column STRING,

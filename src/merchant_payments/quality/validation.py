@@ -1,4 +1,4 @@
-from pyspark.sql import functions as f
+from pyspark.sql import functions as F
 from pyspark.sql.types import StringType
 from pathlib import Path
 import sys
@@ -34,11 +34,11 @@ class DataQualityValidator:
         rules = []
 
 
-        for columns in sorted(mandatory_columns):
+        for column in sorted(mandatory_columns):
             invalid = F.col(column).isNull()
 
-            if isistance(df.schema[column].datatype , StringType):
-                invalid = invalid - (F.trim(F.col(column)) == "")
+            if isinstance(df.schema[column].dataType , StringType):
+                invalid = invalid | (F.trim(F.col(column)) == "")
 
             rules.append(F.when(invalid,F.lit(f"MANDATORY_{column}")))
 
@@ -48,7 +48,7 @@ class DataQualityValidator:
 
 
 
-                rules.append(F.when(invalid,F.lit(f"INVALID_{columns}")))
+                rules.append(F.when(invalid,F.lit(f"INVALID_{column}")))
 
         if rules:
 

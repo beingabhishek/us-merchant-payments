@@ -2,13 +2,13 @@ from datetime import timedelta
 class WatermarkManager:
     def __init__(self,spark,table_name,logger,dry_run=False):
         self.spark = spark
-        self.table_name = table_name,
-        self.logger = logger,
-        self.dry_run = dry_run  
+        self.table_name = table_name
+        self.logger = logger
+        self.dry_run = dry_run
     
     def get_watermark(self,dataset,env):
         statement = """
-        SELECT watermark_value FROM INDENTIFIER(:table_name) WHERE env = :env
+        SELECT watermark_value FROM IDENTIFIER(:table_name) WHERE environment = :env
         AND dataset = :dataset
         """
 
@@ -38,17 +38,17 @@ class WatermarkManager:
             ON tgt.dataset = src.dataset
             AND tgt.environment = src.environment 
             WHEN MATCHED AND (
-                tgt.watermarkvalue is Null and
+                tgt.watermark_value is Null OR
                 src.watermark_value > tgt.watermark_value
                 )
             THEN UPDATE SET 
-            tgt.watermark_column src.watermark_value,
-            tgt.watermark_value = sorted , 
-            tgt.last_sucess_run_id = src.run_id , 
+            tgt.watermark_column = src.watermark_column,
+            tgt.watermark_value = src.watermark_value , 
+            tgt.last_success_run_id = src.run_id , 
             tgt.updated_at = current_timestamp()
             WHEN NOT MATCHED THEN INSERT (
-                dataset,environment,watermark_column,watermark_value,last_sucess_run_id,updated_at) VALUES
-                (src.dataset,src.env,src.watermark_column,src=watermark_value,src.run_id,current_timestamp())
+                dataset,environment,watermark_column,watermark_value,last_success_run_id,updated_at) VALUES
+                (src.dataset,src.environment,src.watermark_column,src.watermark_value,src.run_id,current_timestamp())
         """
 
         self.spark.sql(statement, args={"table_name": self.table_name , "dataset": dataset , "env":env , "watermark_value": watermark_value , "watermark_column": watermark_column , "run_id": run_id}).collect()
